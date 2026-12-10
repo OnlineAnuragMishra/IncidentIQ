@@ -1,0 +1,23 @@
+[
+  {
+    "id": "INC-001",
+    "category": "Storage",
+    "severity": "High",
+    "description": "Virtual machines show elevated disk latency and datastore response time after storage pool expansion.",
+    "resolution": "Check pool capacity, drive health, controller events, and workload distribution."
+  },
+  {
+    "id": "INC-002",
+    "category": "Backup",
+    "severity": "Medium",
+    "description": "Scheduled backup jobs fail because the backup proxy cannot reach the repository over the network.",
+    "resolution": "Verify routing, DNS, firewall rules, repository availability, and proxy connectivity."
+  },
+  {
+    "id": "INC-003",
+    "category": "Network",
+    "severity": "High",
+    "description": "Application servers lose connectivity after a VLAN trunk or switch configuration change.",
+    "resolution": "Compare the approved change, VLAN tagging, trunk allowed list, and port status; escalate before rollback."
+  }
+]
