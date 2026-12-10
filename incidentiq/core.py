@@ -27,7 +27,7 @@ class SearchIndex:
   self.vectorizer=TfidfVectorizer(stop_words="english",ngram_range=(1,2))
   self.matrix=self.vectorizer.fit_transform([r[field] for r in records])
   if os.getenv("RETRIEVAL_MODE","semantic").lower()=="semantic":
-   try:self.semantic=SemanticIndex([(r[field],r.get("id",str(i)),i) for i,r in enumerate(records)],collection)
+   try:self.semantic=SemanticIndex([(r[field],r.get("id",str(i)),i) for i,r in enumerate(records)],collection,\n      persist_dir=os.getenv("CHROMA_PERSIST_DIR",".chroma"))
    except Exception:self.semantic=None
  def search(self,query,top_k=3):
   if self.semantic:
