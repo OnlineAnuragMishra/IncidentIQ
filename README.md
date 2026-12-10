@@ -1,55 +1,69 @@
 # IncidentIQ — AI Incident Triage Assistant
 
-IncidentIQ is a portfolio prototype for triaging infrastructure incidents using a small, transparent retrieval baseline. It compares an incoming incident description with a synthetic incident knowledge base using TF-IDF and cosine similarity, retrieves related runbook guidance, and returns evidence-linked hypotheses and human-reviewed next steps.
+IncidentIQ is a portfolio prototype for infrastructure incident triage. It retrieves similar synthetic incidents and relevant runbook passages using semantic embeddings (Sentence Transformers + ChromaDB), with TF-IDF lexical fallback. It returns evidence-linked category and severity hints, diagnostic checks, and an explicit human-review requirement.
 
-> Demo only: all records are synthetic. This is not connected to monitoring, ticketing, or production systems.
+> Demo only: all records are synthetic. It is not connected to monitoring, ticketing, or production systems.
 
 ## Features
-- Similar-incident retrieval using scikit-learn TF-IDF.
-- Category and severity hints from retrieved examples (not a trained production classifier).
-- Runbook retrieval with source IDs and similarity scores.
-- Evidence-linked response with an explicit human-review warning.
-- FastAPI endpoint and CLI.
-- Unit tests using synthetic data.
+- Semantic retrieval for incident descriptions and runbook passages.
+- TF-IDF fallback if semantic dependencies, model initialization, or a semantic query are unavailable.
+- Category and severity hints from the nearest synthetic incident; this is similarity-based retrieval, not a trained classifier.
+- Evidence-linked runbook checks and human-review safeguards.
+- FastAPI endpoint, CLI, synthetic data, unit tests, and GitHub Actions.
+- Optional OpenAI-compatible LLM-generated triage notes grounded in retrieved runbook evidence.
 
 ## Quick start
 Python 3.10+:
+
 ```bash
 git clone https://github.com/OnlineAnuragMishra/IncidentIQ.git
 cd IncidentIQ
 python -m venv .venv
-# Windows: .venv\Scripts\activate
+# Windows: .venv\\Scripts\\activate
 # macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt
+cp .env.example .env
 python -m incidentiq.cli --description "Virtual machines report intermittent storage latency"
 uvicorn incidentiq.api:app --reload
 ```
+
 Open `http://127.0.0.1:8000/docs` and call `POST /triage`.
 
+## Configuration
+- `RETRIEVAL_MODE=semantic` enables embeddings and ChromaDB; use `tfidf` to force lexical retrieval.
+- `CHROMA_PERSIST_DIR=.chroma` sets the local persistent vector-store directory.
+- `LLM_API_KEY`, `LLM_MODEL`, and `LLM_BASE_URL` configure optional OpenAI-compatible triage notes. The LLM is optional; never commit secrets.
+
+The first semantic run may download the embedding model. If initialization fails, the application falls back to TF-IDF.
+
 ## API
+Example request:
+
 ```json
 {"description":"Backup jobs are failing after a network change","top_k":3}
 ```
-Response includes retrieved incidents, related runbook passages, likely category/severity hints, and next checks. Similarity is not proof of root cause.
+
+The response includes similar incidents, runbook evidence, category/severity hints, and recommended checks. Similarity is not proof of root cause or calibrated confidence.
 
 ## Tests
+
 ```bash
 python -m unittest discover -s tests -v
 ```
 
 ## Architecture
-1. Normalize the incident description.
-2. Vectorize it with the synthetic incident corpus using TF-IDF.
-3. Rank similar historical examples by cosine similarity.
-4. Retrieve relevant runbook guidance independently.
-5. Present evidence and safe diagnostic checks; require a human to validate.
+1. Compare the incident description against the synthetic incident corpus.
+2. Retrieve related runbook passages independently.
+3. Prefer semantic vector retrieval when available; otherwise use TF-IDF.
+4. Return supporting evidence and cautious diagnostic suggestions.
+5. Require a human to validate the evidence and follow approved procedures.
 
 ## Limitations and responsible use
-- TF-IDF is lexical retrieval, not semantic embeddings or a trained classifier.
-- Similarity-based labels are suggestions, not predictions with calibrated confidence.
-- The sample set is tiny and synthetic; no operational root cause is established.
-- Never run disruptive remediation from this output. Follow approved change and incident procedures.
+- The sample corpus is small and synthetic; results are not validated against a labelled production dataset.
+- Category and severity are nearest-example hints, not predictions from a trained classifier.
+- No root cause is confirmed and no remediation is executed.
+- Never run disruptive remediation from this output. Follow approved incident and change procedures.
 - Do not upload customer, personal, or proprietary logs to this public demo.
 
 ## Roadmap
-Semantic embeddings, evaluation against a labelled dataset, ticketing integration, access controls, and human feedback capture.
+Retrieval evaluation, labelled-data benchmarking, ticketing integration, access controls, and human feedback capture.
